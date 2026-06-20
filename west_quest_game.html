@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西游奇谭 — 唐三藏的取经摸鱼日记</title>
+<style>
+:root {
+  --red: #c0392b; --gold: #ffd700; --brown: #5d3a1a; --cream: #fffef7;
+  --ink: #2c1810; --paper: #fdf5e6; --border: #8b5a2b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Microsoft YaHei','PingFang SC',sans-serif;
+  background:#1a1a2e url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><circle cx="30" cy="30" r="1" fill="%23ffffff10"/></svg>');
+  min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px;
+  overflow-x:hidden;
+}
+
+/* ========== SCREEN SHAKE ========== */
+@keyframes shake{0%,100%{transform:translate(0)}10%{transform:translate(-6px,2px)}20%{transform:translate(5px,-3px)}30%{transform:translate(-4px,4px)}40%{transform:translate(3px,-2px)}50%{transform:translate(-5px,1px)}60%{transform:translate(6px,3px)}70%{transform:translate(-2px,-4px)}80%{transform:translate(4px,2px)}90%{transform:translate(-3px,-1px)}}
+.shaking{animation:shake .5s ease}
+
+/* ========== PAGE TURN ========== */
+.page-turn{animation:pageFlip .5s ease}
+@keyframes pageFlip{
+  0%{transform:perspective(800px) rotateY(0);opacity:1}
+  50%{transform:perspective(800px) rotateY(-15deg) scale(.95);opacity:.6}
+  100%{transform:perspective(800px) rotateY(0) scale(1);opacity:1}
+}
+
+/* ========== MAIN CONTAINER ========== */
+.game-container{
+  width:100%;max-width:720px;background:var(--cream);
+  border-radius:20px;position:relative;overflow:hidden;
+  box-shadow:0 0 0 3px #3d1c02,0 0 0 6px #a67c52,0 0 0 9px #3d1c02,0 12px 60px rgba(0,0,0,.5);
+}
+
+/* ========== HEADER ========== */
+.game-header{
+  background:linear-gradient(180deg,#8b0000 0%,#c0392b 40%,#e74c3c 100%);
+  color:var(--gold);text-align:center;padding:22px 24px 18px;
+  position:relative;overflow:hidden;border-bottom:5px solid #5a0000;
+}
+.game-header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--gold);opacity:.5;
+}
+.header-clouds{
+  position:absolute;top:0;left:0;width:200%;height:40px;
+  background:repeating-linear-gradient(90deg,transparent,transparent 50px,rgba(255,255,255,.06) 50px,rgba(255,255,255,.06) 100px);
+  animation:cloudScroll 30s linear infinite;
+}
+@keyframes cloudScroll{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+
+.game-title{font-size:30px;font-weight:900;letter-spacing:6px;text-shadow:3px 3px 0 #5a0000,0 0 30px rgba(255,215,0,.5);position:relative;z-index:1;}
+.game-subtitle{font-size:13px;color:#ffeaa7;margin-top:4px;letter-spacing:3px;position:relative;z-index:1;}
+
+/* ========== STATS BAR ========== */
+.stats-bar{
+  display:flex;justify-content:space-around;padding:14px 16px;
+  background:linear-gradient(180deg,#1a0f08,#2c1810);border-bottom:3px solid #4a2a10;gap:8px;
+}
+.stat-item{text-align:center;flex:1;position:relative}
+.stat-icon{font-size:20px;margin-bottom:2px}
+.stat-label{font-size:10px;color:#a67c52;letter-spacing:1px;text-transform:uppercase}
+.stat-bar-outer{height:8px;background:#3d1c02;border-radius:4px;overflow:hidden;margin-top:4px;border:1px solid #5a3010}
+.stat-bar-inner{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.stat-bar-inner.prestige{background:linear-gradient(90deg,#ffd700,#ff8c00);box-shadow:0 0 10px rgba(255,200,0,.6)}
+.stat-bar-inner.suffering{background:linear-gradient(90deg,#636e72,#b2bec3);box-shadow:0 0 8px rgba(150,160,170,.4)}
+.stat-bar-inner.wukong{background:linear-gradient(90deg,#e74c3c,#f39c12);box-shadow:0 0 10px rgba(231,76,60,.6)}
+.stat-val{font-size:13px;font-weight:bold;color:var(--gold);margin-top:2px}
+
+/* ========== DAY BAR ========== */
+.day-bar{
+  text-align:center;padding:8px;background:#fdf5e6;border-bottom:2px dashed #d4a76a;
+  font-size:13px;color:var(--brown);letter-spacing:1px;
+  display:flex;justify-content:center;align-items:center;gap:12px;
+}
+.day-bar .day-num{font-weight:900;color:var(--red);font-size:16px}
+.day-bar .progress-dots{display:flex;gap:3px}
+.day-bar .progress-dots span{width:6px;height:6px;border-radius:50%;background:#d4a76a}
+.day-bar .progress-dots span.filled{background:var(--red);box-shadow:0 0 6px rgba(192,57,43,.6)}
+
+/* ========== SCENE AREA ========== */
+.scene-area{padding:24px 20px;min-height:260px;position:relative;overflow:hidden}
+
+@keyframes slideUpIn{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.scene-content{animation:slideUpIn .45s ease}
+
+/* ========== CHARACTER PORTRAIT ========== */
+.char-portrait-area{text-align:center;margin-bottom:16px;position:relative;min-height:100px}
+.char-portrait{
+  display:inline-block;width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(135deg,#f5e6ca,#e8d5a0);border:4px solid var(--border);
+  position:relative;overflow:hidden;
+  box-shadow:0 4px 20px rgba(139,90,43,.3);
+}
+.char-portrait .face{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.char-portrait .eyes{font-size:22px;line-height:1}
+.char-portrait .mouth{font-size:16px;line-height:1;margin-top:2px}
+.char-portrait .accessory{font-size:28px;position:absolute;top:-5px;left:50%;transform:translateX(-50%)}
+.char-portrait .badge{position:absolute;bottom:-2px;right:-2px;font-size:16px}
+.char-label{font-size:12px;color:var(--brown);margin-top:6px;font-weight:bold;letter-spacing:1px}
+
+/* Per-character styles */
+.portrait-tangseng{background:linear-gradient(135deg,#ffe8cc,#f5d5a0)}
+.portrait-wukong{background:linear-gradient(135deg,#f5deb3,#e8c97a)}
+.portrait-bajie{background:linear-gradient(135deg,#f0c8a0,#e0a870)}
+.portrait-monster{background:linear-gradient(135deg,#c8a0d0,#a870c0)}
+.portrait-guanyin{background:linear-gradient(135deg,#e8f0ff,#c8d8f0)}
+
+/* ========== NARRATOR BOX ========== */
+.narrator-box{
+  font-size:15px;color:var(--brown);line-height:1.9;margin-bottom:14px;
+  background:var(--paper);border-left:5px solid var(--red);
+  padding:14px 18px;border-radius:0 10px 10px 0;font-style:italic;
+  position:relative;
+}
+.narrator-box::before{content:'📜';position:absolute;top:-8px;left:-3px;font-size:20px;font-style:normal}
+
+/* ========== DIALOGUE ========== */
+.dialogue-bubble{
+  position:relative;margin:12px 0;padding:14px 18px;background:#fff;
+  border-radius:16px;border:3px solid #d4a76a;animation:slideUpIn .35s ease;
+  box-shadow:0 2px 8px rgba(139,90,43,.1);
+}
+.dialogue-bubble::before{
+  content:'';position:absolute;top:-13px;left:25px;border:13px solid transparent;
+  border-bottom-color:#d4a76a;border-top:0;
+}
+.dialogue-bubble::after{
+  content:'';position:absolute;top:-9px;left:28px;border:10px solid transparent;
+  border-bottom-color:#fff;border-top:0;
+}
+.dialogue-bubble.right::before{left:auto;right:25px}
+.dialogue-bubble.right::after{left:auto;right:28px}
+.dialogue-speaker{font-weight:900;color:var(--red);font-size:14px;margin-bottom:4px}
+.dialogue-text{color:#3d2817;line-height:1.7;font-size:14px}
+
+/* ========== CHOICES ========== */
+.choices-area{padding:8px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.choice-btn{
+  width:100%;padding:15px 18px;
+  background:linear-gradient(135deg,#fffef7,#fdf0d5);
+  border:3px solid #d4a76a;border-radius:12px;
+  font-size:15px;color:var(--brown);cursor:pointer;text-align:left;
+  transition:all .2s;font-family:inherit;position:relative;overflow:hidden;
+}
+.choice-btn:hover{
+  background:linear-gradient(135deg,#fff3cd,#ffe69c);
+  border-color:var(--red);transform:translateX(5px);
+  box-shadow:0 4px 16px rgba(192,57,43,.25);
+}
+.choice-btn:active{transform:scale(.97)}
+.choice-icon{font-size:22px;margin-right:8px;vertical-align:middle}
+.choice-tag{display:inline-block;background:var(--red);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;margin-right:6px;vertical-align:middle;font-weight:bold}
+.choice-label{font-weight:bold;color:var(--red);margin-right:6px}
+
+/* ========== COMIC FX ========== */
+.comic-fx{position:absolute;font-size:48px;font-weight:900;color:#e74c3c;pointer-events:none;z-index:20;
+  animation:powBoom 1.6s ease forwards;text-shadow:4px 4px 0 #000,-1px -1px 0 #ff0;
+  font-family:'Impact','Arial Black',sans-serif}
+@keyframes powBoom{
+  0%{opacity:0;transform:scale(.2) rotate(-20deg)}
+  30%{opacity:1;transform:scale(1.6) rotate(5deg)}
+  100%{opacity:0;transform:scale(2.5) rotate(10deg) translateY(-40px)}
+}
+
+/* ========== PARTICLES ========== */
+.particle{
+  position:absolute;pointer-events:none;z-index:15;
+  animation:particleFly .8s ease forwards;
+}
+@keyframes particleFly{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--px),var(--py)) scale(0)}
+}
+.sparkle{font-size:16px}
+.star-particle{font-size:14px;animation:starSpin .8s ease forwards}
+@keyframes starSpin{0%{opacity:1;transform:rotate(0) scale(1)}100%{opacity:0;transform:rotate(180deg) scale(0)}}
+
+/* ========== ACHIEVEMENT POPUP ========== */
+.achievement-popup{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  background:linear-gradient(135deg,#1a0f08,#2c1810);color:var(--gold);
+  border:3px solid var(--gold);border-radius:16px;padding:20px 30px;text-align:center;
+  z-index:200;box-shadow:0 0 40px rgba(255,215,0,.3);
+  animation:achieveIn .5s cubic-bezier(.175,.885,.32,1.275) forwards;
+}
+@keyframes achieveIn{
+  0%{transform:translate(-50%,-50%) scale(0) rotate(-10deg)}
+  60%{transform:translate(-50%,-50%) scale(1.1) rotate(2deg)}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+}
+.achieve-out{animation:achieveOut .4s ease forwards}
+@keyframes achieveOut{to{opacity:0;transform:translate(-50%,-50%) scale(.5) translateY(-30px)}}
+.achieve-icon{font-size:48px;margin-bottom:8px}
+.achieve-title{font-size:18px;font-weight:900;margin-bottom:4px}
+.achieve-desc{font-size:13px;color:#d4a76a}
+
+/* ========== ENDING SCREEN ========== */
+.ending-screen{text-align:center;padding:36px 20px;animation:slideUpIn .6s ease}
+.ending-emoji{font-size:90px;margin-bottom:16px;animation:bounceMOAR .6s ease infinite alternate}
+@keyframes bounceMOAR{from{transform:translateY(0)}to{transform:translateY(-15px)}}
+.ending-title{font-size:30px;font-weight:900;color:var(--red);margin-bottom:10px;text-shadow:2px 2px 0 var(--gold)}
+.ending-badge{font-size:15px;color:var(--brown);margin-bottom:20px;padding:8px 24px;background:var(--gold);display:inline-block;border-radius:20px;font-weight:bold;box-shadow:0 2px 10px rgba(255,215,0,.4)}
+.ending-desc{font-size:14px;color:var(--brown);line-height:2;margin-bottom:20px;background:var(--paper);padding:18px;border-radius:12px;text-align:left}
+.ending-stats{display:flex;justify-content:center;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.ending-stat{text-align:center;padding:14px 16px;background:#fff;border-radius:12px;border:3px solid #d4a76a;min-width:85px}
+.ending-stat-val{font-size:26px;font-weight:900;color:var(--red)}
+.ending-stat-lbl{font-size:11px;color:#a67c52;margin-top:4px}
+.ending-achievements{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:20px}
+.ending-ach-tag{padding:4px 10px;background:#fdf0d5;border-radius:12px;font-size:12px;color:var(--brown);border:1px solid #d4a76a}
+.restart-btn{
+  padding:14px 36px;background:linear-gradient(180deg,#c0392b,#e74c3c);
+  color:var(--gold);border:none;border-radius:30px;font-size:17px;font-weight:bold;
+  cursor:pointer;font-family:inherit;transition:all .2s;
+  box-shadow:0 4px 20px rgba(192,57,43,.5);letter-spacing:2px;
+}
+.restart-btn:hover{transform:translateY(-3px);box-shadow:0 6px 30px rgba(192,57,43,.7)}
+
+/* ========== NOTIFICATIONS ========== */
+.toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  background:#2c1810;color:var(--gold);padding:10px 22px;border-radius:24px;
+  font-size:13px;font-weight:bold;z-index:100;
+  animation:toastIn .4s ease,toastOut .4s ease 2s forwards;
+  border:2px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-30px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-30px)}}
+
+/* ========== ITEM BAR ========== */
+.item-bar{
+  display:flex;gap:6px;padding:6px 20px;background:#f9f3e6;border-top:2px dashed #d4a76a;
+  flex-wrap:wrap;align-items:center;min-height:36px
+}
+.item-bar .item-label{font-size:11px;color:#a67c52;margin-right:4px}
+.item-badge{
+  padding:3px 10px;background:#fff;border:2px solid #d4a76a;border-radius:10px;
+  font-size:11px;color:var(--brown);white-space:nowrap;animation:popIn .3s ease
+}
+@keyframes popIn{0%{transform:scale(0)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* ========== SPECIAL: HIDDEN CHOICE GLOW ========== */
+.choice-btn.secret{position:relative}
+.choice-btn.secret::after{content:'🔮';position:absolute;top:-8px;right:-8px;font-size:14px;animation:bounceMOAR .4s ease infinite alternate}
+
+/* ========== MOBILE ========== */
+@media(max-width:480px){
+  .game-title{font-size:22px;letter-spacing:3px}
+  .char-portrait{width:70px;height:70px}
+  .char-portrait .eyes{font-size:18px}
+  .choice-btn{font-size:13px;padding:12px 14px}
+  .ending-emoji{font-size:70px}
+  .ending-title{font-size:24px}
+  .comic-fx{font-size:36px}
+}
+</style>
+</head>
+<body>
+
+<div class="game-container" id="game">
+  <!-- HEADER -->
+  <div class="game-header">
+    <div class="header-clouds"></div>
+    <div class="game-title">西游奇谭</div>
+    <div class="game-subtitle">唐三藏的取经摸鱼日记</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-icon">🏆</div><div class="stat-label">圣僧威望</div>
+      <div class="stat-bar-outer"><div class="stat-bar-inner prestige" id="prestigeBar" style="width:50%"></div></div>
+      <div class="stat-val" id="prestigeVal">50</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">😢</div><div class="stat-label">委屈指数</div>
+      <div class="stat-bar-outer"><div class="stat-bar-inner suffering" id="sufferBar" style="width:30%"></div></div>
+      <div class="stat-val" id="sufferVal">30</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">🐒</div><div class="stat-label">悟空好感</div>
+      <div class="stat-bar-outer"><div class="stat-bar-inner wukong" id="wukongBar" style="width:60%"></div></div>
+      <div class="stat-val" id="wukongVal">60</div>
+    </div>
+  </div>
+
+  <!-- DAY BAR -->
+  <div class="day-bar" id="dayBar">
+    📅 取经第 <span class="day-num" id="dayNum">1</span> 天
+    <span class="progress-dots" id="progressDots"></span>
+    <span style="font-size:11px;color:#a67c52">→ 灵山</span>
+  </div>
+
+  <!-- SCENE -->
+  <div class="scene-area" id="sceneArea"></div>
+
+  <!-- ITEMS -->
+  <div class="item-bar" id="itemBar"><span class="item-label">🎒 行囊：</span><span style="font-size:11px;color:#a67c52">空的（除了通关文牒和无限念经能量）</span></div>
+
+  <!-- CHOICES -->
+  <div class="choices-area" id="choicesArea"></div>
+</div>
+
+<script>
+// ==================== AUDIO ENGINE ====================
+const AudioFX = {
+  ctx: null,
+  init(){ if(!this.ctx) this.ctx = new(window.AudioContext||window.webkitAudioContext)(); },
+  play(freq,type,dur,vol=.08){
+    this.init();const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=type||'square';o.frequency.value=freq;g.gain.value=vol;
+    g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+dur);
+    o.connect(g);g.connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+dur);
+  },
+  click(){this.play(800,'square',.08,.05)},
+  confirm(){this.play(600,'triangle',.15,.08);setTimeout(()=>this.play(900,'triangle',.15,.08),80)},
+  dramatic(){this.play(120,'sawtooth',.4,.06);setTimeout(()=>this.play(80,'sawtooth',.3,.06),200)},
+  achieve(){
+    this.play(523,'triangle',.12,.1);setTimeout(()=>this.play(659,'triangle',.12,.1),100);
+    setTimeout(()=>this.play(784,'triangle',.12,.1),200);setTimeout(()=>this.play(1047,'triangle',.15,.15),300)
+  },
+  magic(){this.play(440,'sine',.2,.06);setTimeout(()=>this.play(660,'sine',.2,.06),80);setTimeout(()=>this.play(880,'sine',.25,.1),160)}
+};
+
+// ==================== GAME STATE ====================
+const G = {
+  prestige:50, suffering:30, wukong:60, day:1,
+  history:[], current:null,
+  inventory:[], achievements:[],
+
+  updateUI(){
+    document.getElementById('prestigeBar').style.width=this.prestige+'%';
+    document.getElementById('prestigeVal').textContent=this.prestige;
+    document.getElementById('sufferBar').style.width=this.suffering+'%';
+    document.getElementById('sufferVal').textContent=this.suffering;
+    document.getElementById('wukongBar').style.width=this.wukong+'%';
+    document.getElementById('wukongVal').textContent=this.wukong;
+    document.getElementById('dayNum').textContent=this.day;
+    // progress dots
+    const dots=document.getElementById('progressDots');
+    dots.innerHTML='';const total=Math.min(Math.floor(this.day/3),10);
+    for(let i=0;i<10;i++){const s=document.createElement('span');if(i<total)s.className='filled';dots.appendChild(s)}
+    // items
+    const ib=document.getElementById('itemBar');
+    if(this.inventory.length){
+      ib.innerHTML='<span class="item-label">🎒 行囊：</span>'+this.inventory.map(i=>`<span class="item-badge">${i}</span>`).join('');
+    }else{
+      ib.innerHTML='<span class="item-label">🎒 行囊：</span><span style="font-size:11px;color:#a67c52">空的（除了通关文牒和无限念经能量）</span>';
+    }
+  },
+
+  apply(eff){
+    if(!eff)return;const m=[];
+    if(eff.p){this.prestige=Math.max(0,Math.min(100,this.prestige+eff.p));m.push(`圣僧威望${eff.p>0?'+':''}${eff.p}`)}
+    if(eff.s){this.suffering=Math.max(0,Math.min(100,this.suffering+eff.s));m.push(`委屈指数${eff.s>0?'+':''}${eff.s}`)}
+    if(eff.w){this.wukong=Math.max(0,Math.min(100,this.wukong+eff.w));m.push(`悟空好感${eff.w>0?'+':''}${eff.w}`)}
+    if(eff.d)this.day+=eff.d;
+    if(eff.item&&!this.inventory.includes(eff.item)){this.inventory.push(eff.item);m.push(`获得：${eff.item}`)}
+    if(eff.ach&&!this.achievements.includes(eff.ach)){this.achievements.push(eff.ach);this.showAchievement(eff.ach)}
+    this.updateUI();
+    if(m.length>0)this.toast(m.join(' | '));
+  },
+
+  toast(msg){
+    const e=document.createElement('div');e.className='toast';e.textContent=msg;
+    document.body.appendChild(e);setTimeout(()=>e.remove(),2500);
+  },
+
+  showAchievement(name){
+    const ACHS={ '早起鸟儿':'说好的睡懒觉呢？第一天就起床念经了！','物理唤醒':'被悟空的金箍棒敲醒——史上最硬核叫醒服务','话疗大师':'用佛法说服妖怪改邪归正','跑路专家':'遇到危险第一反应是跑','团结就是力量':'带着全员一起穿越沙漠','诚实的和尚':'对老龟说了实话','夜谈交心':'和悟空深夜长谈增进感情','吐槽大会':'和悟空一起吐槽八戒','素食达人':'给徒弟们做了早饭','躺赢专家':'自己不动手，靠徒弟解决问题','翻墙高手':'选择让悟空翻墙——虽然被抓了','反向美男计':'让八戒用魅力征服对方——失败了' };
+    const desc=ACHS[name]||'隐藏成就解锁！';
+    const pop=document.createElement('div');pop.className='achievement-popup';
+    pop.innerHTML=`<div class="achieve-icon">🏅</div><div class="achieve-title">成就解锁：${name}</div><div class="achieve-desc">${desc}</div>`;
+    document.body.appendChild(pop);
+    AudioFX.achieve();
+    setTimeout(()=>{pop.classList.add('achieve-out');setTimeout(()=>pop.remove(),400)},2200);
+  },
+
+  shake(){
+    const g=document.getElementById('game');g.classList.add('shaking');setTimeout(()=>g.classList.remove('shaking'),500);
+  },
+
+  comicFX(text){
+    const c=document.getElementById('game');const e=document.createElement('div');e.className='comic-fx';
+    e.textContent=text;e.style.top=(Math.random()*150+120)+'px';e.style.left=(Math.random()*200+80)+'px';
+    c.appendChild(e);setTimeout(()=>e.remove(),1700);
+  },
+
+  particles(container,x,y,count,emoji){
+    for(let i=0;i<count;i++){
+      const p=document.createElement('span');p.className='particle sparkle';p.textContent=emoji||'✨';
+      p.style.left=x+'px';p.style.top=y+'px';
+      p.style.setProperty('--px',(Math.random()*120-60)+'px');p.style.setProperty('--py',(Math.random()*-100-30)+'px');
+      p.style.animationDelay=(Math.random()*.3)+'s';
+      container.appendChild(p);setTimeout(()=>p.remove(),1200);
+    }
+  },
+
+  render(id){
+    const sc=S[id];if(!sc)return;
+    this.current=id;this.history.push(id);this.day=sc.day||this.day;
+
+    const area=document.getElementById('sceneArea');
+    const cho=document.getElementById('choicesArea');
+    const game=document.getElementById('game');
+
+    // Page turn
+    game.classList.add('page-turn');setTimeout(()=>game.classList.remove('page-turn'),500);
+
+    if(sc.type==='ending'){this.renderEnding(sc);return}
+
+    let h='<div class="scene-content">';
+
+    // Character portrait
+    if(sc.portrait){
+      const pMap={tangseng:{emoji:'🧘‍♂️',label:'唐三藏',eyes:'😑',mouth:'😐',acc:'📿',cls:'portrait-tangseng'},
+        wukong:{emoji:'🐵',label:'孙悟空',eyes:'👀',mouth:'😁',acc:'👑',cls:'portrait-wukong'},
+        bajie:{emoji:'🐷',label:'猪八戒',eyes:'😴',mouth:'😋',acc:'⛏️',cls:'portrait-bajie'},
+        monster:{emoji:'👹',label:'妖怪',eyes:'😈',mouth:'😬',acc:'💀',cls:'portrait-monster'},
+        guanyin:{emoji:'🧘‍♀️',label:'观音菩萨',eyes:'😇',mouth:'🙂',acc:'🌸',cls:'portrait-guanyin'},
+        spider:{emoji:'🕷️',label:'蜘蛛精',eyes:'😍',mouth:'😘',acc:'🕸️',cls:'portrait-monster'},
+        turtle:{emoji:'🐢',label:'老龟',eyes:'😶',mouth:'😐',acc:'🌊',cls:'portrait-bajie'},
+        richman:{emoji:'👨‍🦳',label:'老员外',eyes:'🤨',mouth:'😐',acc:'💰',cls:'portrait-tangseng'},
+        shaseng:{emoji:'👤',label:'沙悟净',eyes:'😐',mouth:'😶',acc:'🎒',cls:'portrait-tangseng'},
+      };
+      const p=pMap[sc.portrait]||pMap.tangseng;
+      h+=`<div class="char-portrait-area"><div class="char-portrait ${p.cls}"><span class="accessory">${p.acc}</span><span class="face"><span class="eyes">${p.eyes}</span><br><span class="mouth">${p.mouth}</span></span></div><div class="char-label">${p.label}</div></div>`;
+    }
+
+    if(sc.narrator) h+=`<div class="narrator-box">${sc.narrator}</div>`;
+    if(sc.dialogue) sc.dialogue.forEach((d,i)=>{
+      const cls=i%2===1?'dialogue-bubble right':'dialogue-bubble';
+      h+=`<div class="${cls}"><div class="dialogue-speaker">${d.speaker}</div><div class="dialogue-text">${d.text}</div></div>`;
+    });
+    h+='</div>';
+    area.innerHTML=h;area.scrollTop=0;
+
+    if(sc.effects)this.apply(sc.effects);
+    if(sc.comicFX){this.comicFX(sc.comicFX);this.shake();AudioFX.dramatic()}
+    if(sc.magicFX)AudioFX.magic();
+    if(sc.particles){const ar=document.getElementById('sceneArea');setTimeout(()=>this.particles(ar,180+Math.random()*200,60+Math.random()*80,sc.particles.count||8,sc.particles.emoji||'✨'),200)}
+
+    // Choices
+    let ch='';
+    if(sc.choices) sc.choices.forEach(c=>{
+      const cls=c.secret?'choice-btn secret':'choice-btn';
+      ch+=`<button class="${cls}" onclick="choose('${c.next}')"><span class="choice-icon">${c.icon||''}</span>${c.tag?`<span class="choice-tag">${c.tag}</span>`:''}<span class="choice-label">${c.label}</span>${c.desc}</button>`;
+    });
+    cho.innerHTML=ch;
+    this.updateUI();
+  },
+
+  renderEnding(sc){
+    const area=document.getElementById('sceneArea');const cho=document.getElementById('choicesArea');
+    let h=`<div class="ending-screen"><div class="ending-emoji">${sc.emoji}</div><div class="ending-title">${sc.title}</div><div class="ending-badge">${sc.badge}</div><div class="ending-desc">${sc.desc}</div>`;
+    h+=`<div class="ending-stats"><div class="ending-stat"><div class="ending-stat-val">${this.prestige}</div><div class="ending-stat-lbl">圣僧威望</div></div><div class="ending-stat"><div class="ending-stat-val">${this.suffering}</div><div class="ending-stat-lbl">委屈指数</div></div><div class="ending-stat"><div class="ending-stat-val">${this.wukong}</div><div class="ending-stat-lbl">悟空好感</div></div></div>`;
+    if(this.achievements.length){
+      h+=`<div class="ending-achievements">${this.achievements.map(a=>`<span class="ending-ach-tag">🏅 ${a}</span>`).join('')}</div>`;
+    }
+    if(this.inventory.length){
+      h+=`<div style="margin-bottom:16px;font-size:13px;color:#a67c52">🎒 ${this.inventory.join(' · ')}</div>`;
+    }
+    h+=`<button class="restart-btn" onclick="restart()">🔄 再来一局！</button></div>`;
+    area.innerHTML=h;cho.innerHTML='';
+    this.updateUI();
+  }
+};
+
+function choose(id){AudioFX.click();G.render(id)}
+function restart(){AudioFX.confirm();G.prestige=50;G.suffering=30;G.wukong=60;G.day=1;G.history=[];G.inventory=[];G.achievements=[];G.updateUI();G.render('start')}
+
+// ==================== SCENE DATA ====================
+const S={};
+
+S['start']={day:1,portrait:'tangseng',magicFX:true,
+  narrator:'大唐贞观年间，你——唐三藏，奉旨前往西天取经。天还没亮，帐篷外就传来乒乒乓乓的动静。',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'师父！师父！太阳晒屁股了！再不起床妖怪都下班回家吃晚饭了！'},
+    {speaker:'🐷 猪八戒',text:'猴哥你别嚷嚷…让我再睡五分钟…就五分钟…呼噜…（翻了个身）'},
+    {speaker:'🧘 唐三藏（你）',text:'……佛祖啊，这才第一天，我怎么就觉得累了呢。'}
+  ],
+  choices:[
+    {icon:'🛌',label:'再睡一会儿',desc:'—— 反正妖怪也不会大清早加班',next:'sleep_in'},
+    {icon:'📿',label:'起床念经',desc:'—— 维持圣僧人设，从早课开始',next:'morning_chant'},
+    {icon:'🍜',label:'起来做早饭',desc:'—— 吃饱了才好上路，徒弟们也需要投喂',next:'make_breakfast'},
+    {icon:'🤫',tag:'隐藏',label:'偷偷溜走独自取经',desc:'—— 一个人清静多了',next:'solo_sneak',secret:true}
+  ]
+};
+
+// ========== SLEEP IN ==========
+S['sleep_in']={day:1,portrait:'tangseng',particles:{count:5,emoji:'💤'},
+  narrator:'你翻了个身，把袈裟裹紧继续睡。梦里你已经在西天和佛祖喝茶了——茶还没喝完就被敲醒了。',
+  effects:{p:-5,s:-10,w:-5},
+  choices:[{icon:'😱',label:'被悟空的金箍棒敲醒',desc:'—— 物理唤醒法，童叟无欺',next:'wukong_wake'}]
+};
+
+S['wukong_wake']={day:1,portrait:'wukong',comicFX:'BANG!!',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'师父！！！你要是再不起来，俺老孙就——就——就继续敲！（举起金箍棒）'},
+    {speaker:'🧘 唐三藏',text:'……悟空，为师头疼。不是紧箍咒的那种，是被你敲的那种。'},
+    {speaker:'🐵 孙悟空',text:'嘿嘿，这叫"物理唤醒法"！走吧走吧，前面有山，山里有妖怪，妖怪有宝贝——标准流程。'}
+  ],
+  effects:{s:5,w:5,ach:'物理唤醒'},
+  choices:[{icon:'🚶',label:'揉着头，出发取经',desc:'—— 西天的经书还等着呢',next:'mountain_encounter'}]
+};
+
+// ========== SOLO SNEAK ==========
+S['solo_sneak']={day:1,portrait:'tangseng',comicFX:'溜！',
+  narrator:'你蹑手蹑脚地收拾包袱，从帐篷后门溜了出去。自由的空气！没有猴子的吵闹，没有猪的呼噜，没有……等等，前面的树怎么在动？',
+  dialogue:[
+    {speaker:'🐵 孙悟空（从树上跳下来）',text:'师父！俺老孙早就发现你要偷跑！火眼金睛不是白练的！'},
+    {speaker:'🐷 猪八戒（从另一棵树后走出来）',text:'嘿嘿师父，我们跟定你了。你跑不掉的。'},
+    {speaker:'🧘 唐三藏',text:'……你们什么时候醒的？'},
+    {speaker:'🐵 孙悟空',text:'我们压根没睡，就想看看你要干啥。走吧师父，取经团队一个都不能少。'}
+  ],
+  effects:{w:10,s:-5,ach:'跑路专家'},
+  choices:[{icon:'🚶',label:'认命了，带团上路',desc:'—— 这团队甩不掉的',next:'mountain_encounter'}]
+};
+
+// ========== MORNING CHANT ==========
+S['morning_chant']={day:1,portrait:'tangseng',comicFX:'阿弥陀佛！',particles:{count:10,emoji:'📿'},
+  narrator:'你端坐蒲团，开始虔诚念经。声音洪亮，中气十足，树上的鸟自动排成了莲花座形状，连路过的松鼠都停下来合掌。',
+  dialogue:[
+    {speaker:'🐷 猪八戒',text:'师父这念经的功力又精进了…听得我更困了…zzz…这比安眠药还好使…'},
+    {speaker:'🐵 孙悟空',text:'呆子！师父念的是《金刚经》，你当白噪音听呢？！'},
+    {speaker:'🧘 唐三藏',text:'善哉善哉。今日早课三小时，感觉离佛祖又近了0.0001%。'}
+  ],
+  effects:{p:10,s:5,ach:'早起鸟儿'},
+  choices:[{icon:'⛰️',label:'收功，带队上路',desc:'—— 前方有山，山里有故事',next:'mountain_encounter'}]
+};
+
+// ========== MAKE BREAKFAST ==========
+S['make_breakfast']={day:1,portrait:'tangseng',comicFX:'素食大师！',
+  narrator:'你系上不知从哪来的围裙，开始料理素斋。不一会儿，一锅热腾腾的素面出炉，还配了四碟小菜。',
+  dialogue:[
+    {speaker:'🐷 猪八戒（从帐篷里弹射而出）',text:'有吃的？！师父我爱你！！（眼泪汪汪）我宣布今天是取经以来最幸福的一天！'},
+    {speaker:'🐵 孙悟空',text:'呆子你刚才不是还在打呼噜吗？闻到吃的秒醒？！你这个生物钟是跟鼻子走的吧？'},
+    {speaker:'🧘 唐三藏',text:'阿弥陀佛，吃饭不积极，思想有问题。都坐下，趁热吃。'}
+  ],
+  effects:{p:5,w:10,s:-5,item:'🍜 秘制素面配方',ach:'素食达人'},
+  choices:[{icon:'⛰️',label:'吃饱喝足，向西出发',desc:'—— 今天状态拉满！',next:'mountain_encounter'}]
+};
+
+// ========== MOUNTAIN ENCOUNTER ==========
+S['mountain_encounter']={day:3,portrait:'tangseng',magicFX:true,
+  narrator:'走了两天，一座阴森森的大山挡在面前。山里传来"嗷呜——嗷呜——"的声音，不知道是风声还是妖怪在练嗓子。',
+  dialogue:[
+    {speaker:'🐵 孙悟空（火眼金睛发光）',text:'师父！前面妖气冲天！俺老孙的火眼金睛都看出重影了——至少三只妖怪在开party！'},
+    {speaker:'🐷 猪八戒',text:'三只？！那俺老猪建议绕路。或者原地扎营等妖怪自己搬家。再或者咱们投票决定——'},
+    {speaker:'👤 沙悟净',text:'大师兄说得对。二师兄说的……也是一种方案。'},
+    {speaker:'🧘 唐三藏',text:'……谁去探路？不去的今晚吃白饭没有菜。'}
+  ],
+  choices:[
+    {icon:'🐵',label:'派悟空去开路',desc:'—— 专业开路，从不失手（偶尔过度）',next:'wukong_scout'},
+    {icon:'🐷',label:'让八戒去探路',desc:'—— 就当强制减肥了',next:'bajie_scout'},
+    {icon:'🧘',label:'亲自带队上山',desc:'—— 圣僧就是要走在最前面发光',next:'self_lead'}
+  ]
+};
+
+S['wukong_scout']={day:3,portrait:'wukong',comicFX:'筋斗云——嗖！',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'得令！俺老孙去去就回——最多一炷香！'},
+    {speaker:'🧘 唐三藏',text:'记住！先礼后兵，不要见妖就打！先问清楚人家是干什么的。'},
+    {speaker:'🐵 孙悟空',text:'师父放心！我只打那些长得丑的！——反正妖怪都丑。（说完一个筋斗云翻走）'}
+  ],
+  effects:{w:5,p:3},
+  choices:[{icon:'⏳',label:'原地等待悟空归来',desc:'—— 悟空应该不会惹事……大概吧',next:'wukong_returns'}]
+};
+
+S['wukong_returns']={day:3,portrait:'wukong',comicFX:'搞定！',particles:{count:8,emoji:'💥'},
+  narrator:'不到一炷香，悟空回来了。后面跟着三个鼻青脸肿的妖怪和一个哭着道歉的妖王。',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'师父！路线打听好了！顺便我把山上的妖怪们"深度交流"了一下。他们表示非常欢迎我们过山。'},
+    {speaker:'👹 妖王（鼻青脸肿）',text:'对对对…自愿的…完全是自愿的…唐长老您请，请……我们还准备了水果篮…呜呜呜…'},
+    {speaker:'🧘 唐三藏',text:'悟空！我说了先礼后兵！……不过水果篮倒是可以收下。'}
+  ],
+  effects:{p:10,w:15,item:'🍎 妖怪进贡的水果篮'},
+  choices:[{icon:'🚶',label:'愉快地翻山',desc:'—— 妖怪列队欢送，还有人拉横幅',next:'rich_house'}]
+};
+
+S['bajie_scout']={day:3,portrait:'bajie',
+  narrator:'八戒不情不愿地扛着钉耙进山了。你等了一炷香、两炷香、三炷香……',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'师父，那呆子八成找地方睡觉去了。我赌一个桃子。'},
+    {speaker:'🧘 唐三藏',text:'不会的，八戒虽然贪吃贪睡，但探路这种正事——'},
+    {speaker:'🐷 猪八戒（远处传来惨叫）',text:'救命啊！！！师父救命！！！妖怪追我！！！还有一群野猪追我！！！它们说我是同类让我留下当压寨夫君！！！'}
+  ],
+  effects:{s:5,w:-3},
+  choices:[
+    {icon:'🏃',label:'奋不顾身去救八戒！',desc:'—— 虽然这呆子有时候确实欠揍',next:'rescue_bajie'},
+    {icon:'🐵',label:'让悟空去救，你留守',desc:'—— 你去就是送人头',next:'wukong_save_bajie'}
+  ]
+};
+
+S['rescue_bajie']={day:3,portrait:'tangseng',comicFX:'师父驾到！',
+  narrator:'你冲进山里大喊"阿弥陀佛"——结果妖怪们一看是唐三藏本人来了，激动得忘了追八戒。',
+  dialogue:[
+    {speaker:'👹 妖怪甲',text:'天哪！是唐三藏本藏！吃他一块肉长生不老啊兄弟们！'},
+    {speaker:'👹 妖怪乙',text:'还追什么猪啊！猪肉哪有唐僧肉值钱！快包围他！'},
+    {speaker:'🧘 唐三藏',text:'……………………八戒，你是故意的吧？'},
+    {speaker:'🐷 猪八戒',text:'不是不是！天地良心！——但既然来了，师父您先顶一下，我去叫猴哥！（转身就跑）'}
+  ],
+  effects:{s:15,p:-5,w:10},
+  choices:[
+    {icon:'📿',label:'盘腿念经拖时间',desc:'—— 妖怪听了三句就开始犯困',next:'chant_stall'},
+    {icon:'🏃',label:'转身就跑',desc:'—— 虽然你跑步速度约等于散步',next:'run_away'}
+  ]
+};
+
+S['chant_stall']={day:3,portrait:'tangseng',comicFX:'zzzZZZ...',particles:{count:12,emoji:'💤'},
+  narrator:'你盘腿坐下，开始念《大悲咒》。法相庄严，声音浑厚。妖怪们听了三句集体打哈欠，第十句已经倒了一片。',
+  dialogue:[
+    {speaker:'👹 妖怪丙（打哈欠）',text:'长老…您的经念得…真好…就是…太催…眠…呼…呼噜…'},
+    {speaker:'🐵 孙悟空（赶到）',text:'师父！咦？妖怪全睡着了？你给他们上数学课了？'},
+    {speaker:'🧘 唐三藏',text:'……悟空，这是佛法修为。不是什么催眠术。虽然效果确实差不多。'}
+  ],
+  effects:{p:15,s:-5,ach:'话疗大师'},
+  choices:[{icon:'🚶',label:'从睡着的妖怪身上跨过去',desc:'—— 还给每人盖了片树叶当被子',next:'rich_house'}]
+};
+
+S['run_away']={day:3,portrait:'tangseng',comicFX:'溜了溜了！',
+  narrator:'你转身就跑——但你是圣僧，跑得实在太慢了。大概相当于正常人的竞走速度。',
+  dialogue:[
+    {speaker:'👹 妖怪甲',text:'别跑！……咦，他跑得好慢啊，我们走过去都能抓到。'},
+    {speaker:'🐵 孙悟空（闪现）',text:'谁敢动我师父？！吃俺老孙一棒！！！'},
+    {speaker:'🧘 唐三藏（气喘吁吁）',text:'悟空…你终于来了…为师跑了十五米…已经没力气了…身体素质确实有待提高…'}
+  ],
+  effects:{s:10,w:5,ach:'跑路专家'},
+  choices:[{icon:'🚶',label:'让悟空收拾残局，你继续赶路',desc:'—— 跑步不适合你',next:'rich_house'}]
+};
+
+S['wukong_save_bajie']={day:3,portrait:'wukong',comicFX:'吃俺老孙一棒！',
+  narrator:'悟空一个筋斗翻进山里，三下五除二把妖怪打得哭爹喊娘。八戒灰头土脸地跑了回来。',
+  dialogue:[
+    {speaker:'🐷 猪八戒',text:'呜呜呜师父你偏心！为什么不亲自来救我！你心里根本没有我！'},
+    {speaker:'🧘 唐三藏',text:'八戒，我要是去了，妖怪就抓我不抓你了。这叫战术考量。'},
+    {speaker:'🐷 猪八戒',text:'……听起来好像很有道理，但总觉得你在CPU我。'}
+  ],
+  effects:{w:10,s:3,ach:'躺赢专家'},
+  choices:[{icon:'🚶',label:'翻山继续西行',desc:'—— 妖怪据点被悟空改成了免费旅游景点',next:'rich_house'}]
+};
+
+S['self_lead']={day:3,portrait:'tangseng',particles:{count:15,emoji:'✨'},
+  narrator:'你决定亲自带队上山。袈裟飘飘，金线在阳光下闪闪发光。妖怪们远远看到一道金光，以为是佛祖本尊来了，吓得全躲进洞里。',
+  dialogue:[
+    {speaker:'👹 妖王（从洞口探头）',text:'大…大哥，那个发金光的是什么玩意儿？闪得我眼睛疼！'},
+    {speaker:'👹 小妖',text:'好像是个人类和尚…但他会发光诶！肯定是满级大佬！惹不起惹不起！'},
+    {speaker:'🧘 唐三藏',text:'阿弥陀佛，贫僧只是穿了一件新袈裟——金线刺绣反光款而已。淘宝买的。'}
+  ],
+  effects:{p:15,s:-5,w:3},
+  choices:[{icon:'🚶',label:'大摇大摆翻山',desc:'—— 妖怪列队欢送，还喊"恭送大佬"',next:'rich_house'}]
+};
+
+// ========== RICH HOUSE ==========
+S['rich_house']={day:7,portrait:'tangseng',magicFX:true,
+  narrator:'又走了几天，来到一座繁华小镇。一座气派大宅门前挂着红灯笼，门匾上写着"贾府"。',
+  dialogue:[
+    {speaker:'🐷 猪八戒',text:'师父！这宅子一看就是土豪！我们进去化缘吧！说不定有红烧——哦不，素斋大餐！'},
+    {speaker:'🐵 孙悟空',text:'呆子你口水流地上了，把蚂蚁都淹死了。'},
+    {speaker:'🧘 唐三藏',text:'也好，天色已晚，就在此借宿。'}
+  ],
+  choices:[
+    {icon:'🚪',label:'优雅地敲门借宿',desc:'—— 礼貌是圣僧的基本素养',next:'knock_door'},
+    {icon:'🐵',label:'让悟空翻墙开门',desc:'—— 效率优先，风险自负',next:'wukong_climb'},
+    {icon:'🐷',label:'让八戒用魅力征服门卫',desc:'—— 万一人家就喜欢胖的呢',next:'bajie_charm_door'}
+  ]
+};
+
+S['knock_door']={day:7,portrait:'richman',
+  narrator:'你整理了袈裟，清了清嗓子，优雅地敲了三下门。门开了，一位富态的老员外亲自迎接。',
+  dialogue:[
+    {speaker:'👨‍🦳 贾员外',text:'哎哟！这不是东土大唐来的高僧唐三藏吗？！久仰大名！快快请进！'},
+    {speaker:'🧘 唐三藏',text:'阿弥陀佛。贫僧途经宝地，想借宿一晚，不知方便否？'},
+    {speaker:'👨‍🦳 贾员外',text:'方便方便！正好——我家后院最近不太平，晚上总有白影飘来飘去，大师能不能帮忙看看？'}
+  ],
+  effects:{p:5},
+  choices:[
+    {icon:'✅',label:'爽快答应驱鬼',desc:'—— 专业对口，顺便积功德',next:'ghost_hunt'},
+    {icon:'🤔',label:'先问问报酬',desc:'—— 虽然是出家人但也要吃饭',next:'ask_reward'},
+    {icon:'😰',label:'婉拒，说自己只会念经',desc:'—— 驱鬼不在主营业务范围',next:'refuse_ghost'}
+  ]
+};
+
+S['ask_reward']={day:7,portrait:'tangseng',
+  narrator:'你沉吟片刻，问员外驱鬼的报酬如何。员外愣了一下，然后哈哈大笑。',
+  dialogue:[
+    {speaker:'👨‍🦳 贾员外',text:'大师果然爽快！没问题！事成之后，素斋一桌，外加白银五十两做路费！'},
+    {speaker:'🐷 猪八戒（小声）',text:'师父干得漂亮！五十两！'},
+    {speaker:'🧘 唐三藏',text:'咳咳……贫僧是说，为施主排忧解难是应该的。报酬什么的……随缘就好。'}
+  ],
+  effects:{p:-3,s:-5,w:-3},
+  choices:[{icon:'👻',label:'去后院干活',desc:'—— 五十两银子的动力',next:'ghost_hunt'}]
+};
+
+S['wukong_climb']={day:7,portrait:'wukong',comicFX:'翻墙高手！',
+  narrator:'悟空二话不说翻墙进去。十秒后，里面传来尖叫和敲锣声——"有贼啊！！！抓贼！！！"',
+  dialogue:[
+    {speaker:'👨‍🦳 贾员外（举着灯笼）',text:'好你个毛脸雷公嘴的贼人！半夜翻墙想偷什么？！来人啊！'},
+    {speaker:'🐵 孙悟空',text:'俺不是贼！俺是齐天大圣孙悟空！外面那个才是我师父唐三藏！'},
+    {speaker:'👨‍🦳 贾员外',text:'唐三藏？！哎哟失敬失敬！——但下次请走正门行吗。'}
+  ],
+  effects:{p:-10,w:-5,s:5,ach:'翻墙高手'},
+  choices:[{icon:'🙇',label:'赶紧赔礼道歉',desc:'—— 脸都快丢到西天了',next:'apologize'}]
+};
+
+S['bajie_charm_door']={day:7,portrait:'bajie',comicFX:'呕——',
+  narrator:'八戒整了整衣领，摆出自己最帅的姿势去敲门。一个丫鬟开了门，看了八戒一眼，尖叫一声把门摔上了。',
+  dialogue:[
+    {speaker:'👩 丫鬟（门后颤声）',text:'老爷救命！！！门口有只猪妖！！！好大一只！！！'},
+    {speaker:'🐷 猪八戒',text:'我……我不是猪妖……我是前天蓬元帅……现役取经团队成员……'},
+    {speaker:'🧘 唐三藏',text:'……八戒，下次还是我来吧。你的魅力可能是定向的。'}
+  ],
+  effects:{s:10,p:-5,ach:'反向美男计'},
+  choices:[{icon:'🙇',label:'亲自上前解释',desc:'—— 一个师父操不完的心',next:'apologize'}]
+};
+
+S['apologize']={day:7,portrait:'tangseng',
+  narrator:'你好说歹说，终于让员外相信你们不是山贼。员外半信半疑地让你们进来了。',
+  dialogue:[
+    {speaker:'👨‍🦳 贾员外',text:'既然是唐三藏……那正好。我家后院闹鬼，大师帮忙看看吧，就当将功补过。'},
+    {speaker:'🧘 唐三藏',text:'……好吧。悟空，今晚加班。'}
+  ],
+  effects:{p:-3},
+  choices:[{icon:'👻',label:'去后院捉鬼',desc:'—— 加班使人进步',next:'ghost_hunt'}]
+};
+
+S['refuse_ghost']={day:7,portrait:'tangseng',
+  narrator:'你客气地表示自己是个文僧，驱鬼是徒弟的业务范围。员外有点失望，但还是让你们住下了。',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'没问题！俺老孙最擅长打鬼了！师父你喝茶歇着。'},
+    {speaker:'🧘 唐三藏',text:'嗯，悟空去吧。为师在客厅品茶等你。当师父就是好啊。'}
+  ],
+  effects:{w:5},
+  choices:[{icon:'🍵',label:'安心喝茶等结果',desc:'—— 当领导的艺术',next:'ghost_hunt'}]
+};
+
+// ========== GHOST HUNT ==========
+S['ghost_hunt']={day:7,portrait:'tangseng',comicFX:'有鬼啊——！',particles:{count:8,emoji:'👻'},
+  narrator:'你来到后院。阴风阵阵，树影摇曳。突然，一道白影从井口缓缓飘了出来——',
+  dialogue:[
+    {speaker:'👻 白影',text:'呜呜呜……我死得好惨啊……我要找人陪葬……谁也别想跑……'},
+    {speaker:'🐵 孙悟空',text:'呔！哪来的孤魂野鬼！吃俺老孙一棒！'},
+    {speaker:'👻 白影（突然慌了）',text:'等等等等！别打！我不是鬼！我是这家的丫鬟小翠！被老爷冤枉偷东西才躲在井边的！'}
+  ],
+  choices:[
+    {icon:'🔍',label:'仔细盘问小翠',desc:'—— 此事必有蹊跷',next:'investigate'},
+    {icon:'🐵',label:'让悟空用火眼金睛扫描',desc:'—— 是人是鬼一扫便知',next:'wukong_scan_ghost'},
+    {icon:'🙈',label:'假装没看见回房睡觉',desc:'—— 多一事不如少一事，困了',next:'ignore_ghost'}
+  ]
+};
+
+S['investigate']={day:7,portrait:'tangseng',particles:{count:6,emoji:'💡'},
+  narrator:'你耐心询问，发现真相：原来是管家的儿子偷了银两嫁祸给小翠。你当众揭穿了真相。',
+  dialogue:[
+    {speaker:'👨‍🦳 贾员外',text:'原来如此！是我冤枉了小翠！大师明察秋毫，堪比狄仁杰！'},
+    {speaker:'👩 小翠（从井边出来）',text:'谢谢大师！谢谢大师！（激动地磕头）您是我的大恩人！'},
+    {speaker:'🧘 唐三藏',text:'阿弥陀佛，真相从不会被永远掩盖。小翠姑娘，以后光明正大走路，不用装鬼了。'}
+  ],
+  effects:{p:20,s:-10},
+  choices:[{icon:'😴',label:'功德圆满，安心睡觉',desc:'—— 今天KPI超额完成',next:'morning_leave'}]
+};
+
+S['wukong_scan_ghost']={day:7,portrait:'wukong',comicFX:'火眼金睛！',
+  narrator:'悟空运起火眼金睛——两道金光直射白影。扫描结果：活人，女，约17岁，心跳偏快。',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'师父，是活人。虽然脸白了点，但她是粉擦多了——还打喷嚏呢。'},
+    {speaker:'👩 小翠（打喷嚏）',text:'哈啾！我就说我不是鬼吧！只是在井边待久了有点冷而已……'},
+    {speaker:'🧘 唐三藏',text:'……好的，虚惊一场。员外，你家的"鬼"找到了，是人。'}
+  ],
+  effects:{w:5,p:5},
+  choices:[{icon:'😴',label:'事情解决，早点休息',desc:'—— 明天还要赶路',next:'morning_leave'}]
+};
+
+S['ignore_ghost']={day:7,portrait:'tangseng',
+  narrator:'你决定假装没看见。回到客房，倒头就睡。半夜窗户被风吹开，隐约听到哭声——捂住耳朵继续睡。',
+  dialogue:[
+    {speaker:'🧘 唐三藏（内心OS）',text:'反正不是真鬼。明天让悟空处理就行。我是来取经的，不是来当侦探的。晚安。'}
+  ],
+  effects:{s:5,p:-5},
+  choices:[{icon:'🌅',label:'天亮了，继续出发',desc:'—— 员外对你的态度明显冷淡了',next:'morning_leave'}]
+};
+
+// ========== MORNING LEAVE ==========
+S['morning_leave']={day:10,portrait:'tangseng',magicFX:true,
+  narrator:'又走了几天。这天，你们在大路中央看到一位白衣女子倒在地上，看起来楚楚可怜。',
+  dialogue:[
+    {speaker:'🐵 孙悟空（警觉）',text:'师父小心！荒郊野岭突然出现一个女子，八成是妖怪变的！这剧情我太熟了！'},
+    {speaker:'🐷 猪八戒',text:'猴哥你太敏感了！万一人家真的遇到困难了呢？师父不是天天教我们慈悲为怀吗？'},
+    {speaker:'🧘 唐三藏',text:'……悟空说的对，但八戒说的也有道理。出家人不能见死不救。'}
+  ],
+  choices:[
+    {icon:'🆘',label:'上前救助女子',desc:'—— 慈悲为怀，万一不是妖怪呢',next:'help_woman'},
+    {icon:'↩️',label:'相信悟空，绕道走',desc:'—— 专业判断值得尊重',next:'bypass_woman'},
+    {icon:'🥢',label:'让悟空用金箍棒轻轻戳一下',desc:'—— 妖怪应该会现原形吧',next:'poke_woman'}
+  ]
+};
+
+S['help_woman']={day:10,portrait:'spider',comicFX:'中计了！',
+  narrator:'你走上前去扶起女子——下一秒，她变成了一只巨大的蜘蛛精！八条腿把你缠得严严实实。',
+  dialogue:[
+    {speaker:'🕷️ 蜘蛛精',text:'哈哈哈哈！唐三藏你果然上当了！来吧，跟我回洞府成亲，我连婚纱都准备好了！'},
+    {speaker:'🧘 唐三藏',text:'成……成亲？！贫僧是出家人！而且贫僧对蜘蛛严重过敏！你看我手都起疹子了！'},
+    {speaker:'🐵 孙悟空',text:'师父我就说是妖怪吧！你回回都不听！回回都被抓！'}
+  ],
+  effects:{s:20,p:-10,w:-5},
+  choices:[
+    {icon:'📿',label:'念紧箍咒逼悟空救人',desc:'—— 虽然这样对悟空不太公平',next:'circle_rescue'},
+    {icon:'💬',label:'和蜘蛛精讲道理',desc:'—— 文明人用文明的方式解决问题',next:'talk_spider'}
+  ]
+};
+
+S['circle_rescue']={day:10,portrait:'wukong',comicFX:'头痛欲裂！',
+  narrator:'你开始念紧箍咒。悟空疼得满地打滚，但忍着剧痛一棒子把蜘蛛精打飞了。',
+  dialogue:[
+    {speaker:'🐵 孙悟空（揉着头）',text:'师父！你能不能先念完咒再让我救人？！这是双重暴击伤害啊！我都看到我奶奶在天上招手了！'},
+    {speaker:'🕷️ 蜘蛛精（化为天边流星）',text:'我还会回来的——！（声音逐渐远去）'},
+    {speaker:'🧘 唐三藏',text:'抱歉抱歉！为师一时情急……但结果总归是好的对吧？对吧？'}
+  ],
+  effects:{w:-15,s:-5,p:3},
+  choices:[{icon:'🚶',label:'继续赶路',desc:'—— 蜘蛛精短时间内不会回来了',next:'river_scene'}]
+};
+
+S['talk_spider']={day:10,portrait:'tangseng',particles:{count:10,emoji:'💬'},
+  narrator:'你冷静下来，开始和蜘蛛精讲道理。从佛法讲到人生，从因果讲到姻缘，从素菜讲到荤菜，讲了两个时辰。',
+  dialogue:[
+    {speaker:'🕷️ 蜘蛛精（泪流满面）',text:'别说了！别说了大师！我错了！我决定改邪归正！从今天起我不吃人了！吃素！吃素还不行吗！'},
+    {speaker:'🧘 唐三藏',text:'善哉善哉。施主能幡然悔悟，善莫大焉。吃素的话推荐蘑菇豆腐汤，营养又好喝。'},
+    {speaker:'🐵 孙悟空',text:'……师父，你一张嘴把妖怪给说皈依了？！你这嘴开过光吧？！'}
+  ],
+  effects:{p:15,s:-10,w:5,ach:'话疗大师'},
+  choices:[{icon:'🚶',label:'送蜘蛛精去寺庙修行，继续赶路',desc:'—— 今天又度化了一个',next:'river_scene'}]
+};
+
+S['bypass_woman']={day:10,portrait:'wukong',
+  narrator:'你们绕道而行。走出三里地，身后传来尖叫——"你们居然不救我？太过分了！！"蜘蛛精现了原形追上来。',
+  dialogue:[
+    {speaker:'🕷️ 蜘蛛精',text:'你们这取经团队太没爱心了！遇到落难女子都不救！我要去天庭投诉你们！'},
+    {speaker:'🐵 孙悟空',text:'你一个妖怪去天庭投诉？你确定天庭会放妖怪进门？门卫是四大天王诶。'},
+    {speaker:'🕷️ 蜘蛛精',text:'……你说得也对。算了不追了。（灰溜溜走了）你们等着——虽然我也不知道等什么。'}
+  ],
+  effects:{w:10,s:-3},
+  choices:[{icon:'🚶',label:'继续向西',desc:'—— 逻辑又一次战胜了妖怪',next:'river_scene'}]
+};
+
+S['poke_woman']={day:10,portrait:'wukong',comicFX:'戳！',
+  narrator:'悟空小心翼翼地用金箍棒戳了一下女子。女子"嘭"地变成了一只磨盘大的蜘蛛。',
+  dialogue:[
+    {speaker:'🕷️ 蜘蛛精',text:'啊！你们犯规！怎么能先戳人的！按剧本你们应该先上当的！'},
+    {speaker:'🐵 孙悟空',text:'嘿嘿，俺老孙这叫先发制人！妖怪手册第一条：别在火眼金睛面前装无辜。'},
+    {speaker:'🐷 猪八戒',text:'猴哥英明！（小声）还好我没去扶她……差了零点三秒我就中招了。'}
+  ],
+  effects:{w:10,p:3},
+  choices:[{icon:'💥',label:'让悟空解决，继续赶路',desc:'—— 专业的事交给专业的猴',next:'river_scene'}]
+};
+
+// ========== RIVER SCENE ==========
+S['river_scene']={day:15,portrait:'turtle',magicFX:true,
+  narrator:'一条大河拦住去路，水流湍急。一只巨大的老龟浮出水面，龟壳上刻满了——等会儿，那是甲骨文？',
+  dialogue:[
+    {speaker:'🐢 老龟',text:'阿弥陀佛！唐长老，久仰久仰！我可以驮你们过河。但我有一个小小的请求——'},
+    {speaker:'🧘 唐三藏',text:'龟施主请讲。贫僧洗耳恭听。'},
+    {speaker:'🐢 老龟',text:'到了西天，帮我问问佛祖——我什么时候才能修成人形？我这龟壳都背了一千年了，腰都快断了。'}
+  ],
+  choices:[
+    {icon:'🤝',label:'郑重承诺帮忙问',desc:'—— 说到做到，诚信是立身之本',next:'promise_turtle'},
+    {icon:'🤞',label:'含糊答应，过河再说',desc:'—— 到时候记不记得看缘分',next:'vague_turtle'},
+    {icon:'😅',label:'诚实表示可能会忘',desc:'—— 出家人不打诳语',next:'honest_turtle'}
+  ]
+};
+
+S['promise_turtle']={day:15,portrait:'turtle',
+  narrator:'你郑重承诺一定会帮他问。老龟感动得龟壳都在发光——是真的在发光，可能是某种龟类特有的情绪表达。',
+  dialogue:[
+    {speaker:'🐢 老龟',text:'唐长老！我活了千年，您是第一个认真答应我的和尚！我记您一辈子！'},
+    {speaker:'🧘 唐三藏',text:'放心，贫僧说到做到。龟施主请驮我们过河吧。'}
+  ],
+  effects:{p:10},
+  choices:[{icon:'🏜️',label:'过河继续西行',desc:'—— 前路漫漫，沙漠在召唤',next:'desert_scene'}]
+};
+
+S['vague_turtle']={day:15,portrait:'turtle',
+  narrator:'你说"好的好的，我尽量，我留意，我记住"。老龟虽然不太满意，但还是驮你们过了河——来都来了嘛。',
+  dialogue:[{speaker:'🐢 老龟',text:'唐长老，您这回答……算了，出家人不打诳语，我姑且信您。'}],
+  choices:[{icon:'🏜️',label:'过河赶路',desc:'—— 老龟的眼神让你有点心虚',next:'desert_scene'}]
+};
+
+S['honest_turtle']={day:15,portrait:'turtle',
+  narrator:'你坦诚地说："龟施主，西天路远，贫僧不敢保证能记住，但我会尽力。"老龟沉默片刻，点了点头。',
+  dialogue:[
+    {speaker:'🐢 老龟',text:'……至少您很诚实。上来吧。记得住就帮我问，记不住就算了。我在水里等了千年，不差这几年。'},
+    {speaker:'🧘 唐三藏',text:'多谢龟施主体谅。'}
+  ],
+  effects:{s:-3,ach:'诚实的和尚'},
+  choices:[{icon:'🏜️',label:'过河，走入沙漠',desc:'—— 诚实是最好的通行证',next:'desert_scene'}]
+};
+
+// ========== DESERT ==========
+S['desert_scene']={day:25,portrait:'tangseng',comicFX:'好热啊！',
+  narrator:'大沙漠。烈日当空，水源告急，走了三天三夜。八戒嘴唇干裂，悟空也蔫了，连白龙马都不想动了。',
+  dialogue:[
+    {speaker:'🐷 猪八戒',text:'师父……我要渴死了……我发誓如果有来生，我一定做一条鱼……不，一条鲸鱼…住在海里那种……'},
+    {speaker:'🐵 孙悟空',text:'师父，我去前面找水源。你们在这里等着——别乱跑，上次乱跑你就被蜘蛛精抓了。'},
+    {speaker:'🧘 唐三藏',text:'等等——你走了万一妖怪又来怎么办？每次你走开就有妖怪，这都快成规律了。'}
+  ],
+  choices:[
+    {icon:'🐵',label:'让悟空去找水',desc:'—— 筋斗云快，但你要独自面对可能的妖怪',next:'wukong_water'},
+    {icon:'🚶',label:'大家一起慢慢走',desc:'—— 团结就是力量，谁也不掉队',next:'walk_together'},
+    {icon:'🙏',label:'原地打坐求雨',desc:'—— 上次龙王还挺给面子的',next:'pray_rain'}
+  ]
+};
+
+S['wukong_water']={day:25,portrait:'monster',comicFX:'妖怪来了！',
+  narrator:'悟空刚走不久，一阵妖风刮来——三个沙漠妖怪从沙子里钻出来，像土拨鼠一样。',
+  dialogue:[
+    {speaker:'👹 沙漠妖王',text:'哈哈哈！唐三藏落单了！兄弟们，今天吃唐僧肉刺身！'},
+    {speaker:'🐷 猪八戒',text:'完了完了完了！猴哥不在，我打不过啊！师父你快想办法！'},
+    {speaker:'🧘 唐三藏',text:'……我就知道会这样。这是第几次了？每次悟空一走妖怪就来，你们是不是有群聊？'}
+  ],
+  effects:{s:10},
+  choices:[
+    {icon:'📿',label:'用佛法和妖怪深度交流',desc:'—— 你最擅长这个',next:'desert_chant'},
+    {icon:'🐷',label:'让八戒顶上',desc:'—— 养兵千日，用在一时',next:'bajie_fight'}
+  ]
+};
+
+S['desert_chant']={day:25,portrait:'tangseng',particles:{count:12,emoji:'📿'},
+  narrator:'你盘腿坐下开始讲佛法。从"众生平等"讲到"放下屠刀"，从"因果报应"讲到"吃素的108个好处"。妖怪们听了半小时后集体大哭。',
+  dialogue:[
+    {speaker:'👹 沙漠妖王（大哭）',text:'呜哇哇！大师说得太对了！我们错了！我们不吃了！从今天起我们改吃仙人掌！'},
+    {speaker:'🧘 唐三藏',text:'善哉。不过仙人掌有刺，建议先去皮再吃，口感更佳。'},
+    {speaker:'🐵 孙悟空（回来）',text:'师父找到绿洲了——咦妖怪怎么全在哭？你又开讲座了？你这讲座是群体攻击技能吧？'}
+  ],
+  effects:{p:15,s:-5,w:5,ach:'话疗大师'},
+  choices:[{icon:'🌴',label:'跟悟空去绿洲',desc:'—— 终于有水了！',next:'oasis_scene'}]
+};
+
+S['bajie_fight']={day:25,portrait:'bajie',comicFX:'钉耙乱舞！',
+  narrator:'八戒被逼无奈，挥舞九齿钉耙冲了上去。因为太渴了，他边打边喊"水……水……"，妖怪以为他在念咒语，吓了一跳。',
+  dialogue:[
+    {speaker:'👹 沙漠妖王',text:'他在念什么咒？！听起来好可怕！好像是上古禁咒！快撤快撤！'},
+    {speaker:'🐷 猪八戒',text:'……我只是在喊要喝水。这也行？这也能唬住？'},
+    {speaker:'🧘 唐三藏',text:'有时候运气比实力重要。八戒，你成功靠口音取胜了。'}
+  ],
+  effects:{w:-3,s:5,p:3},
+  choices:[{icon:'💧',label:'等悟空带水回来',desc:'—— 虚惊一场',next:'oasis_scene'}]
+};
+
+S['walk_together']={day:25,portrait:'shaseng',particles:{count:8,emoji:'💧'},
+  narrator:'你们咬牙一起走。又热又渴，但谁也没掉队。突然沙悟净大喊——"师父！前面有水光！真的水！"',
+  dialogue:[
+    {speaker:'👤 沙悟净',text:'师父！是绿洲！是真的绿洲！我确认过了！不是海市蜃楼！（少见地激动）'},
+    {speaker:'🐷 猪八戒',text:'沙师弟我爱你！！（以百米冲刺速度飞奔过去，一头扎进水里）'},
+    {speaker:'🧘 唐三藏',text:'谢天谢地。这，就是团结的力量。'}
+  ],
+  effects:{p:5,s:-10,w:5,ach:'团结就是力量'},
+  choices:[{icon:'🌴',label:'绿洲休整',desc:'—— 劫后余生的甘泉',next:'oasis_scene'}]
+};
+
+S['pray_rain']={day:25,portrait:'tangseng',particles:{count:14,emoji:'🌧️'},
+  narrator:'你虔诚求雨。念了十分钟经文——居然真的下雨了！虽然只下了五分钟，但足够所有人喝饱还灌满了水壶。',
+  dialogue:[
+    {speaker:'🐲 龙王（从云里探头）',text:'唐长老！我这可是跨区执法啊！沙漠不归我管，被玉帝发现要扣绩效的！下次别在沙漠求雨了！'},
+    {speaker:'🧘 唐三藏',text:'多谢龙王！改日请你喝茶——如果你来长安的话！'},
+    {speaker:'🐷 猪八戒',text:'师父你真的有后台！连龙王都听你的！以后求雨这事就靠你了！'}
+  ],
+  effects:{p:10,s:-10,w:3},
+  choices:[{icon:'🏜️',label:'雨后继续赶路',desc:'—— 凉快多了',next:'oasis_scene'}]
+};
+
+// ========== OASIS ==========
+S['oasis_scene']={day:35,portrait:'wukong',magicFX:true,
+  narrator:'走出沙漠后，一处幽静山谷中，月光如水。悟空坐在石头上看星星，八戒已鼾声如雷。你走到悟空身边坐下。',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'师父，你说——我们走这么远到底值不值得？万一到了西天，佛祖说"经书被上一个人借走了"怎么办？'},
+    {speaker:'🧘 唐三藏',text:'悟空，你居然开始思考人生了。为师很欣慰。但经书不是借的。'},
+    {speaker:'🐵 孙悟空',text:'不是思考人生——是刚才八戒说梦话在吃烤全羊，把我说馋了，然后就想到万一白跑一趟……'}
+  ],
+  choices:[
+    {icon:'💪',label:'坚定取经决心',desc:'—— 路虽远，行则将至',next:'resolve_firm'},
+    {icon:'😔',label:'坦言也有过迷茫',desc:'—— 出家人也可以脆弱',next:'resolve_shaky'},
+    {icon:'😂',label:'和悟空一起吐槽八戒',desc:'—— 师徒之间的快乐时光',next:'roast_bajie'}
+  ]
+};
+
+S['resolve_firm']={day:35,portrait:'tangseng',particles:{count:8,emoji:'⭐'},
+  narrator:'你望着满天星斗，信念从未如此坚定。取经不是为了自己，是为了天下苍生。',
+  dialogue:[
+    {speaker:'🧘 唐三藏',text:'悟空，不管前路多远，妖怪多强，为师都会走下去。因为这是我的使命，也是你们的。'},
+    {speaker:'🐵 孙悟空（眼眶微红）',text:'师父……那俺老孙就陪你走到西天！打死也不回头！'}
+  ],
+  effects:{p:10,w:10,s:-5},
+  choices:[{icon:'🌅',label:'天亮继续上路',desc:'—— 信念是最好的干粮',next:'final_crossroads'}]
+};
+
+S['resolve_shaky']={day:35,portrait:'tangseng',
+  narrator:'你叹了口气。说实话，走了这么久，遇到的妖怪比正经人还多。你也有迷茫的时候。',
+  dialogue:[
+    {speaker:'🧘 唐三藏',text:'说实话悟空，为师也迷茫过。但每次想放弃的时候，就想起长安那些等真经的百姓。'},
+    {speaker:'🐵 孙悟空',text:'师父……那我们就为那些百姓走下去。不为别的，就为他们。'}
+  ],
+  effects:{s:5,w:5,p:3},
+  choices:[{icon:'🌅',label:'整理心情继续出发',desc:'—— 迷茫过后更坚定',next:'final_crossroads'}]
+};
+
+S['roast_bajie']={day:35,portrait:'wukong',particles:{count:6,emoji:'😂'},
+  narrator:'你和悟空开始了愉快的"吐槽八戒大会"。从偷吃供果到假装生病逃避干活，聊得不亦乐乎。',
+  dialogue:[
+    {speaker:'🐵 孙悟空',text:'最离谱的是上次他把自己化妆成女的去骗妖怪，结果妖怪说"这女的长得也太像猪了"！'},
+    {speaker:'🧘 唐三藏',text:'哈哈哈——咳咳，阿弥陀佛，贫僧失态了。但是确实很好笑。'},
+    {speaker:'🐷 猪八戒（梦话）',text:'唔…猴哥…你又说俺坏话…呼噜…不过确实挺像猪的…呼噜…'}
+  ],
+  effects:{w:15,s:-10,p:-3,ach:'吐槽大会'},
+  choices:[{icon:'🌅',label:'笑完继续上路',desc:'—— 师徒感情升温MAX',next:'final_crossroads'}]
+};
+
+// ========== FINAL CROSSROADS ==========
+S['final_crossroads']={day:50,portrait:'tangseng',comicFX:'灵山在前！',particles:{count:16,emoji:'🌟'},
+  narrator:'走了七七四十九天。终于——远处山顶上金光灿烂，佛光普照。西天灵山就在前方！但最后一段路悬崖峭壁，妖气冲天。',
+  dialogue:[
+    {speaker:'🧘 唐三藏',text:'到了……终于快到了……（眼眶湿润）'},
+    {speaker:'🐵 孙悟空',text:'师父！最后这段路妖怪特别多！但我准备好了！随时可以开打！'},
+    {speaker:'🐷 猪八戒',text:'到了西天我要先吃一顿好的！素斋也行！哪怕吃草我也认了！'}
+  ],
+  choices:[
+    {icon:'🏃',label:'一鼓作气冲过去',desc:'—— 目标就在眼前，冲！',next:'ending_true'},
+    {icon:'🍜',label:'先吃顿好的再说',desc:'—— 磨刀不误砍柴工',next:'ending_restaurant'},
+    {icon:'🐵',label:'让悟空替你去拿经书',desc:'—— 他一个筋斗云就到了',next:'ending_wukong'},
+    {icon:'📋',label:'制定详细的最后冲刺方案',desc:'—— 按标准流程来',next:'ending_reform'}
+  ]
+};
+
+// ==================== ENDINGS ====================
+S['ending_true']={type:'ending',day:51,emoji:'📜',title:'功德圆满',badge:'⭐⭐⭐⭐⭐ 真·圣僧结局',
+  desc:'你带领徒弟们冲过重重险阻，终于踏进大雷音寺。如来佛祖亲自迎接，将真经传授于你。<br><br>那一刻，你热泪盈眶——不是因为拿到了经书，而是这五十多天的旅程让你明白：<b>真正的修行不在西天，在去西天的路上。</b><br><br>回到长安那天，全城百姓夹道欢迎。你成了大唐最受敬仰的高僧。悟空被封斗战胜佛，八戒封净坛使者。<br><br>至于老龟的问题——你帮它问了，佛祖说："再等五百年。"老龟发来贺电：也行吧，至少有个准信。'};
+
+S['ending_restaurant']={type:'ending',day:51,emoji:'🍜',title:'素斋掌门人',badge:'⭐⭐⭐ 意想不到的结局',
+  desc:'你说："取经不急，先吃顿好的。"然后你发现灵山脚下的素斋馆子居然好吃到流泪。<br><br>吃着吃着，你萌生了一个大胆的想法——<b>"何必取经呢？开个素斋馆让更多人吃素，也是普度众生啊！"</b><br><br>三个月后，"唐三藏素斋馆"开张。招牌菜：金箍棒油条、九齿钉耙素面、流沙河豆腐脑、紧箍咒麻辣烫（微辣即可）。生意火爆到妖怪都来排队。<br><br>如来派人送来牌匾——"素食慈悲，普度众生"。<b>某种程度上，你也算功德圆满了。</b>'};
+
+S['ending_wukong']={type:'ending',day:51,emoji:'🐵',title:'悟空代取经',badge:'⭐⭐⭐⭐ 出乎意料的结局',
+  desc:'你说："悟空，帮为师跑一趟吧，为师腰疼。"悟空一个筋斗云翻到西天，<b>三十分钟后抱着一大堆经书回来了。</b><br><br>"师父！经书拿到了！如来说您的诚心他已经感受到了，不用亲自来了。还让我转告您——别太累，身体要紧。"<br><br>你看着手里沉甸甸的经书，总觉得哪里不太对——但又说不出哪里不对。算了，结果好就行！<br><br>后来你写了一本书叫<b>《高效取经——一个筋斗云就够了》</b>，畅销大唐。'};
+
+S['ending_reform']={type:'ending',day:51,emoji:'📋',title:'改革先锋',badge:'⭐⭐⭐⭐ 体制内结局',
+  desc:'你说："取经这么大的事，必须按流程来！"然后花了三天写出一本<b>《取经最后冲刺标准化操作手册》。</b><br><br>内容包括：妖怪分类处理SOP、徒弟行为规范KPI、每日行程甘特图、突发事件应急预案（五种妖怪类型 × 三种天气 × 两种地形 = 30种子预案）……<br><br>这本手册后来被天庭采纳，成为各路神仙下凡办事的标配。玉帝亲自给你发了<b>"天庭最佳管理实践奖"。</b><br><br>至于取经——三年后按手册一步一步走完了。如来的评价："这是我见过最规范的取经团队。"'};
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded',()=>{G.updateUI();G.render('start')});
+</script>
+</body>
+</html>
